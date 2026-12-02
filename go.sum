@@ -203,8 +203,8 @@ github.com/prometheus/procfs v0.0.2/go.mod h1:TjEm7ze935MbeOT/UhFTIMYKhuLP4wbCsT
 github.com/prometheus/procfs v0.0.8/go.mod h1:7Qr8sr6344vo1JqZ6HhLceV9o3AJ1Ff+GxbHq6oeK9A=
 github.com/prometheus/procfs v0.0.11/go.mod h1:lV6e/gmhEcM9IjHGsFOCxxuZ+z1YqCvr4OA4YeYWdaU=
 github.com/rcrowley/go-metrics v0.0.0-20181016184325-3113b8401b8a/go.mod h1:bCqnVzQkZxMG4s8nGwiZ5l3QUCyqpo9Y+/ZMZ9VjZe4=
-github.com/redstone-md/moss v0.9.1-0.20261121104756-97ab6afb0926 h1:lS0O2S7Iue7+wqFGy/P5CCMhUaPJM2m+SR10aFnrvXI=
-github.com/redstone-md/moss v0.9.1-0.20261121104756-97ab6afb0926/go.mod h1:hEgfE2QA4N3u8Uc+QICl1jSSKWjwMaB5RK8dYyB0PQs=
+github.com/redstone-md/moss v0.9.1-0.20261202174230-553e2a077201 h1:avOwJnUyVwYA8X23r1c0/NGrflo7HiA0tiSaXC7SY94=
+github.com/redstone-md/moss v0.9.1-0.20261202174230-553e2a077201/go.mod h1:hEgfE2QA4N3u8Uc+QICl1jSSKWjwMaB5RK8dYyB0PQs=
 github.com/redstone-md/veil/core v0.1.0 h1:50QyxBE5fAJIMRdh3bWPeJe02vbpTt9gKzAQy1VI8EU=
 github.com/redstone-md/veil/core v0.1.0/go.mod h1:AFpH3CIHWn6zedCk9h+l7gVOdeEe9Ogd/dW+8UHGo70=
 github.com/refraction-networking/utls v1.8.2 h1:j4Q1gJj0xngdeH+Ox/qND11aEfhpgoEvV+S9iJ2IdQo=
