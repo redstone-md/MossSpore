@@ -9,8 +9,9 @@ has the transport/protocol detail.
 
 ### Changed
 - **Bundled moss → 553e2a0 (v0.9.0 plus the fixes merged to main through
-  2026-12-02).** No MossSpore code or config changes; restart a spore to pick
-  up the runtime. What a relay gains:
+  2026-12-02).** No MossSpore code or config changes, but moss is compiled
+  into the binary: rebuild and redeploy the binary or image to pick up the
+  runtime, a restart alone keeps the old one. What a relay gains:
   - **Shared-IP relay introductions (moss #35).** A relay now introduces
     endpoints however many sessions share one public IP, refusing only
     graylisted peers. Before, a relay refused the fourth session from one
