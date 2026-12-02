@@ -5,6 +5,28 @@ All notable changes to MossSpore are documented here. Format loosely follows
 semantic versioning. Most releases track a moss runtime bump; the moss changelog
 has the transport/protocol detail.
 
+## [Unreleased]
+
+### Changed
+- **Bundled moss → 97ab6af (v0.9.0 plus the fixes merged to main through
+  2026-11-21).** No MossSpore code or config changes; restart a spore to pick
+  up the runtime. What a relay gains:
+  - **Memory per peer.** Inbound packet queues used to reserve their full
+    slot count up front, 3-6 MiB per connected peer on a public relay, so a
+    256 MiB memory limit killed the process at about 70 peers. Queues now
+    allocate on first payload and are bounded by bytes.
+  - **TCP dials.** Overlapping TCP dials to one identity are coalesced, so
+    two workers dialing the same peer no longer leave each side holding an
+    unmatched half.
+  - **DHT.** A DHT socket that dies no longer panics the process; the
+    source is replaced with a doubling back-off.
+  - **Dependencies.** `anacrolix/multiless` v0.4.0 and `anacrolix/sync`
+    v0.5.0, the same code released under its MPL-2.0 licence file.
+
+  Most of the range is endpoint work (waiting mode, relay recovery at the
+  endpoints of a relayed session) that a spore, which forwards relayed
+  traffic and subscribes to nothing, does not run.
+
 ## [0.8.4] - 2026-09-20
 
 ### Changed
