@@ -4,7 +4,7 @@ go 1.25.0
 
 toolchain go1.25.9
 
-require github.com/redstone-md/moss v0.9.1-0.20261121104756-97ab6afb0926
+require github.com/redstone-md/moss v0.9.1-0.20261202174230-553e2a077201
 
 require (
 	github.com/alecthomas/atomic v0.1.0-alpha2 // indirect

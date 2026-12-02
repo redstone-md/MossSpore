@@ -8,9 +8,15 @@ has the transport/protocol detail.
 ## [Unreleased]
 
 ### Changed
-- **Bundled moss → 97ab6af (v0.9.0 plus the fixes merged to main through
-  2026-11-21).** No MossSpore code or config changes; restart a spore to pick
+- **Bundled moss → 553e2a0 (v0.9.0 plus the fixes merged to main through
+  2026-12-02).** No MossSpore code or config changes; restart a spore to pick
   up the runtime. What a relay gains:
+  - **Shared-IP relay introductions (moss #35).** A relay now introduces
+    endpoints however many sessions share one public IP, refusing only
+    graylisted peers. Before, a relay refused the fourth session from one
+    address, which broke two household devices on one core. Spores used as
+    pinned cores for anonymous rooms (moss #36) need this; they need nothing
+    from #36 itself.
   - **Memory per peer.** Inbound packet queues used to reserve their full
     slot count up front, 3-6 MiB per connected peer on a public relay, so a
     256 MiB memory limit killed the process at about 70 peers. Queues now
