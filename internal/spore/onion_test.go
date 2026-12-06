@@ -64,6 +64,21 @@ func TestOnionRelayPassesThroughWithMossKeys(t *testing.T) {
 	}
 }
 
+func TestMossTakesTheOnionRelayBlock(t *testing.T) {
+	cfg := loadConfig(t, `{"axiom": {"disabled": true},
+		"onion_relay": {"enabled": true, "max_bandwidth_kbps": 4096, "operator": "mosh"}}`)
+	cfg.IdentityPath = filepath.Join(t.TempDir(), "identity.key")
+	node, err := moss.NewNode("", nil, (&Spore{cfg: cfg}).toMossConfig())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := moss.OnionRelayConfig{Enabled: true, MaxBandwidthKBPS: 4096, Operator: "mosh"}
+	if got := node.OnionRelay(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("Moss runs onion relay %+v, want %+v", got, want)
+	}
+}
+
 func TestNormalizeKeepsSpentTokensBesideIdentity(t *testing.T) {
 	c := DefaultConfig()
 	c.IdentityPath = "/var/lib/mossspore/identity.key"
