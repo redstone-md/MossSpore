@@ -1,6 +1,13 @@
 package spore
 
-import "path/filepath"
+import (
+	"errors"
+	"fmt"
+	"path/filepath"
+	"strings"
+
+	"github.com/redstone-md/moss"
+)
 
 // RelayMeshID is retained for backward compatibility with old config files.
 // Deprecated: relay-mesh mode no longer exists — every spore joins the one
@@ -85,6 +92,13 @@ type Config struct {
 	// sets role="listener" to front the mesh as ordinary HTTPS so a client
 	// behind DPI (e.g. RU TSPU) can join through it. Disabled by default.
 	Veil VeilConfig `json:"veil"`
+
+	// OnionRelay is the owner's consent to relay other people's onion
+	// traffic, Moss's own onion_relay block passed through unchanged (see
+	// Moss docs/API.md, Onion Routes and Fast relays). Off by default: Moss
+	// then gets no block and the spore forwards no onion packet. A relay
+	// Mosh runs sets operator "mosh"; Validate checks the block.
+	OnionRelay moss.OnionRelayConfig `json:"onion_relay"`
 }
 
 // VeilConfig configures the Veil "Reality" DPI-mask bearer on a spore.
@@ -273,11 +287,28 @@ func defaultIdentityPath() string {
 	return filepath.Join(defaultDataDir(), "identity.key")
 }
 
-// Normalize applies the persistent-identity default. Call after loading a
-// config file and BEFORE applying explicit CLI flag overrides, so an explicit
-// --mesh-id still wins.
+// Normalize applies the persistent-identity default, and keeps a fast
+// relay's spent tokens beside the identity so a restart still refuses them.
+// Call after loading a config file and BEFORE applying explicit CLI flag
+// overrides, so an explicit --mesh-id still wins.
 func (c *Config) Normalize() {
 	if c.IdentityPath == "" {
 		c.IdentityPath = defaultIdentityPath()
 	}
+	if fast := c.OnionRelay.Fast; fast != nil && fast.SpentPath == "" {
+		fast.SpentPath = filepath.Join(filepath.Dir(c.IdentityPath), "spent-tokens")
+	}
+}
+
+// Validate refuses a config the spore cannot run as written. Moss checks
+// the rest (key formats, operator length) when the node is created.
+func (c Config) Validate() error {
+	// An empty mesh_id is valid: a substrate-only relay that serves every room.
+	if strings.ContainsAny(c.MeshID, " \t\n") {
+		return errors.New("mesh_id must not contain whitespace")
+	}
+	if err := validateOnionRelay(c.OnionRelay); err != nil {
+		return fmt.Errorf("onion_relay: %w", err)
+	}
+	return nil
 }

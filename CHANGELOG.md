@@ -7,11 +7,44 @@ has the transport/protocol detail.
 
 ## [Unreleased]
 
+### Added
+- **Onion relay (`onion_relay`).** A spore can relay other people's onion
+  routes, so Mosh can run relays of its own for calls where no relay
+  learns both ends. The block is Moss's `onion_relay`, passed through
+  unchanged: `enabled`, `max_bandwidth_kbps`, `operator` (relays Mosh runs
+  set `mosh`) and `fast` for a fast relay (`issuer_key`, `issuer_name`,
+  `certificate`, `pass_kbps`, `spent_path`). It is off by default, and a
+  config without it behaves exactly as before. The spore refuses to start
+  on a negative budget, a fast block without its issuer or a 72-byte
+  certificate, or a fast relay whose `max_bandwidth_kbps` cannot carry one
+  call: a call holds two passes per relay, 1024 KiB/s each by default, and
+  the owner limit caps fast passes too, so budget 2048 per concurrent
+  full-rate call. Spent tokens default to `spent-tokens` beside the
+  identity file, so a restart still refuses a replayed token.
+- **`--relay-id <identity file>`** prints the spore's relay id, the 32-byte
+  hex node id a fast relay certificate is issued for, and exits without
+  starting the node. It only reads the file: a missing or damaged identity
+  is an error rather than a new identity.
+
 ### Changed
-- **Bundled moss → 553e2a0 (v0.9.0 plus the fixes merged to main through
-  2026-12-02).** No MossSpore code or config changes, but moss is compiled
-  into the binary: rebuild and redeploy the binary or image to pick up the
-  runtime, a restart alone keeps the old one. What a relay gains:
+- **Bundled moss → 70c8b65 (v0.9.0 plus main through 2026-12-06).** Moss
+  is compiled into the binary: rebuild and redeploy the binary or image to
+  pick up the runtime, a restart alone keeps the old one. What a relay gains:
+  - **Onion relaying (moss #39-#43).** Moss can now carry other people's
+    onion routes, rendezvous mailboxes and Privacy Pass fast routes. A node
+    relays none of it unless its owner opts in (`onion_relay`, under
+    Added), so a spore without the block floods an advert saying it does
+    not relay and forwards no onion traffic. The advert envelope changed twice in the range (labels v4
+    and v5), so relays and clients that use onion routes move together.
+  - **Reachability.** A port-mapping probe left over from before a restart
+    no longer overwrites the new listener's address, and a drifting
+    hole-punch sample no longer marks a confirmed public node unreachable
+    without the inbound recheck.
+  - **Anonymous rooms (moss #37, #38).** Guests look again as soon as they
+    lose their host and skip a stopped host's record quickly, which shortens
+    the gap a pinned core sees when a host restarts. The new
+    `nat.assume_public_reachable` Moss option, for known-public operators
+    and loopback tests, is not exposed in the spore config.
   - **Shared-IP relay introductions (moss #35).** A relay now introduces
     endpoints however many sessions share one public IP, refusing only
     graylisted peers. Before, a relay refused the fourth session from one
@@ -28,11 +61,13 @@ has the transport/protocol detail.
   - **DHT.** A DHT socket that dies no longer panics the process; the
     source is replaced with a doubling back-off.
   - **Dependencies.** `anacrolix/multiless` v0.4.0 and `anacrolix/sync`
-    v0.5.0, the same code released under its MPL-2.0 licence file.
+    v0.5.0, the same code released under its MPL-2.0 licence file. The
+    onion stack adds `lightningnetwork/lightning-onion` v1.4.0 with its
+    `btcd` and `decred/secp256k1` modules, and `aead/chacha20`.
 
-  Most of the range is endpoint work (waiting mode, relay recovery at the
-  endpoints of a relayed session) that a spore, which forwards relayed
-  traffic and subscribes to nothing, does not run.
+  The rest of the range is endpoint work (waiting mode, relay recovery at
+  the endpoints of a relayed session, opening onion routes) that a spore,
+  which forwards traffic and subscribes to nothing, does not run.
 
 ## [0.8.4] - 2026-09-20
 

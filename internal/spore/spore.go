@@ -299,6 +299,11 @@ func (s *Spore) toMossConfig() moss.Config {
 		cfg.Veil = v
 	}
 
+	if s.cfg.OnionRelay.Enabled {
+		relay := s.cfg.OnionRelay
+		cfg.OnionRelay = &relay
+	}
+
 	cfg.IdentityPath = s.cfg.IdentityPath
 
 	return cfg

@@ -7,7 +7,6 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/moss/mossspore/internal/spore"
 	"github.com/moss/mossspore/internal/version"
@@ -20,11 +19,23 @@ func main() {
 		listenPort = flag.Int("listen-port", 0, "listen port (0 = OS-assigned, overrides config)")
 		verbose    = flag.Bool("v", false, "verbose logging")
 		showVer    = flag.Bool("version", false, "print version and exit")
+		relayIDOf  = flag.String("relay-id", "", "print the relay id of this identity file and exit")
 	)
 	flag.Parse()
 
 	if *showVer {
 		fmt.Println(version.Info())
+		os.Exit(0)
+	}
+
+	// The relay id a fast relay certificate is issued for. It reads the
+	// identity without starting the node, which would create one.
+	if flagSet("relay-id") {
+		id, err := spore.RelayID(*relayIDOf)
+		if err != nil {
+			log.Fatalf("relay id: %v", err)
+		}
+		fmt.Println(id)
 		os.Exit(0)
 	}
 
@@ -84,9 +95,8 @@ func resolveConfig(configPath, meshID string, listenPort int, verbose bool) spor
 }
 
 func validateConfig(cfg spore.Config) error {
-	// An empty mesh_id is valid: a substrate-only relay that serves every room.
-	if strings.ContainsAny(cfg.MeshID, " \t\n") {
-		return fmt.Errorf("mesh_id must not contain whitespace")
+	if err := cfg.Validate(); err != nil {
+		return err
 	}
 	if cfg.IdentityPath != "" {
 		dir := filepath.Dir(cfg.IdentityPath)
@@ -95,4 +105,11 @@ func validateConfig(cfg spore.Config) error {
 		}
 	}
 	return nil
+}
+
+// flagSet reports whether name was given on the command line, even as empty.
+func flagSet(name string) bool {
+	set := false
+	flag.Visit(func(f *flag.Flag) { set = set || f.Name == name })
+	return set
 }
