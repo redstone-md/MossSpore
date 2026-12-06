@@ -7,7 +7,6 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/moss/mossspore/internal/spore"
 	"github.com/moss/mossspore/internal/version"
@@ -84,9 +83,8 @@ func resolveConfig(configPath, meshID string, listenPort int, verbose bool) spor
 }
 
 func validateConfig(cfg spore.Config) error {
-	// An empty mesh_id is valid: a substrate-only relay that serves every room.
-	if strings.ContainsAny(cfg.MeshID, " \t\n") {
-		return fmt.Errorf("mesh_id must not contain whitespace")
+	if err := cfg.Validate(); err != nil {
+		return err
 	}
 	if cfg.IdentityPath != "" {
 		dir := filepath.Dir(cfg.IdentityPath)

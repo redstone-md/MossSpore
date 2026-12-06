@@ -41,5 +41,10 @@
     "auto_update": {
         "enabled": false,
         "interval": "24h"
+    },
+
+    "onion_relay": {
+        "enabled": false,
+        "max_bandwidth_kbps": 2048
     }
 }

@@ -181,6 +181,10 @@ mossspore --config /etc/mossspore/config.json
 | `transport.high_throughput` | `bool` | `true` | Large buffers for relay traffic |
 | `monitor.enabled` | `bool` | `true` | Enable monitoring HTTP endpoint |
 | `monitor.listen` | `string` | `:9800` | Monitoring endpoint address |
+| `onion_relay.enabled` | `bool` | `false` | Relay other people's onion traffic — see [Onion relay](#onion-relay) |
+| `onion_relay.max_bandwidth_kbps` | `int` | `256` (Moss) | Cap on all onion forwarding, fast passes included; separate from `relay.max_bandwidth_kbps` |
+| `onion_relay.operator` | `string` | `""` | Who runs the relay, at most 64 bytes; relays Mosh runs set `mosh` |
+| `onion_relay.fast` | `object` | none | Fast relay: `issuer_key`, `issuer_name`, `certificate`, `pass_kbps` (`1024`), `spent_path` (`spent-tokens` beside the identity) |
 | `relay_mesh.enabled` | `bool` | `true` | Join the shared relay mesh `moss-relay/1`, overriding `mesh_id` — see [Relay-mesh mode](#relay-mesh-mode). Set `false` for a standalone single-mesh spore |
 | `auto_update.enabled` | `bool` | `false` | Automatic binary updates — off by default; safe to enable for hands-off fleets |
 | `auto_update.interval` | `string` | `"24h"` | Update check interval |
@@ -216,6 +220,54 @@ startup, once reachability is confirmed.
 See **[docs/running-a-spore.md](docs/running-a-spore.md)** for a 2-minute
 guide to running a reachable spore via VPS one-line install, Docker, or
 Fly.io — including which ports to open for each.
+
+---
+
+## Onion relay
+
+A spore can carry other people's onion routes: Moss's Sphinx routes,
+rendezvous mailboxes and fast routes, where no relay learns both ends of a
+call. It is off by default, and a spore without the `onion_relay` block
+behaves exactly as before. The block is Moss's own and passes through
+unchanged; Moss's `docs/API.md` (Onion Routes, Fast relays) has the detail.
+
+```json
+"onion_relay": {
+  "enabled": true,
+  "max_bandwidth_kbps": 4096,
+  "operator": "mosh"
+}
+```
+
+`max_bandwidth_kbps` caps everything the spore forwards for onion routes,
+in KiB/s with a second of burst, and is separate from the relay budget in
+`relay.max_bandwidth_kbps`. `operator` names who runs the relay so a route
+can avoid two relays of one operator; every relay Mosh runs sets `mosh`.
+
+A **fast relay** also carries routes paid for with Privacy Pass tokens,
+each on a pass of its own. Clients count it as fast only with a
+certificate from the fast relay authority they pin, issued for this
+spore's relay id and the token issuer's key:
+
+```json
+"onion_relay": {
+  "enabled": true,
+  "max_bandwidth_kbps": 4096,
+  "operator": "mosh",
+  "fast": {
+    "issuer_key": "<base64 RFC 9578 Issuer Public Key>",
+    "issuer_name": "<issuer name in the token challenge>",
+    "certificate": "<base64 certificate from the fast relay authority>"
+  }
+}
+```
+
+A call holds two passes at each relay, one per direction, at `pass_kbps`
+each (1024 by default), and the owner limit caps fast passes too. So a fast
+relay needs `max_bandwidth_kbps` of at least 2048 for every call it should
+carry at full rate; the spore refuses to start below one call. Spent tokens
+go to `spent_path`, by default `spent-tokens` beside the identity file, so
+a restart still refuses a replayed token.
 
 ---
 
