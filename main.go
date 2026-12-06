@@ -19,11 +19,23 @@ func main() {
 		listenPort = flag.Int("listen-port", 0, "listen port (0 = OS-assigned, overrides config)")
 		verbose    = flag.Bool("v", false, "verbose logging")
 		showVer    = flag.Bool("version", false, "print version and exit")
+		relayIDOf  = flag.String("relay-id", "", "print the relay id of this identity file and exit")
 	)
 	flag.Parse()
 
 	if *showVer {
 		fmt.Println(version.Info())
+		os.Exit(0)
+	}
+
+	// The relay id a fast relay certificate is issued for. It reads the
+	// identity without starting the node, which would create one.
+	if *relayIDOf != "" {
+		id, err := spore.RelayID(*relayIDOf)
+		if err != nil {
+			log.Fatalf("relay id: %v", err)
+		}
+		fmt.Println(id)
 		os.Exit(0)
 	}
 

@@ -247,7 +247,11 @@ can avoid two relays of one operator; every relay Mosh runs sets `mosh`.
 A **fast relay** also carries routes paid for with Privacy Pass tokens,
 each on a pass of its own. Clients count it as fast only with a
 certificate from the fast relay authority they pin, issued for this
-spore's relay id and the token issuer's key:
+spore's relay id and the token issuer's key. Print the relay id with
+`mossspore --relay-id <identity_path>` (see
+[Identity Persistence](#identity-persistence)); for a relay Mosh runs, the
+issuer's operator passes it to mosh-wake's `src/fast-relay-cert.ts`, which
+prints the certificate:
 
 ```json
 "onion_relay": {
@@ -396,8 +400,19 @@ and written. Point `identity_path` at durable storage (a systemd
 [docs/running-a-spore.md](docs/running-a-spore.md)) so it actually survives
 restarts.
 
-The identity file is 97 bytes: version byte (1) + ed25519 private key (64) +
-Noise DH private key (32). Keep it secret, keep it safe.
+The identity file is 129 bytes: version byte (1) + ed25519 private key (64) +
+Noise DH private key (32) + Noise DH public key (32). Keep it secret, keep
+it safe.
+
+`--relay-id` prints the node id of an identity file, the full 32-byte hex
+public key, and exits without starting the node:
+
+```bash
+mossspore --relay-id /var/lib/mossspore/identity.key
+```
+
+It only reads the file. A missing or damaged identity is an error, where
+starting the spore would replace it with a new one and a new id.
 
 ---
 

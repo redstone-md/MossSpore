@@ -21,6 +21,10 @@ has the transport/protocol detail.
   the owner limit caps fast passes too, so budget 2048 per concurrent
   full-rate call. Spent tokens default to `spent-tokens` beside the
   identity file, so a restart still refuses a replayed token.
+- **`--relay-id <identity file>`** prints the spore's relay id, the 32-byte
+  hex node id a fast relay certificate is issued for, and exits without
+  starting the node. It only reads the file: a missing or damaged identity
+  is an error rather than a new identity.
 
 ### Changed
 - **Bundled moss → 70c8b65 (v0.9.0 plus main through 2026-12-06).** Moss
