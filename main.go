@@ -30,7 +30,7 @@ func main() {
 
 	// The relay id a fast relay certificate is issued for. It reads the
 	// identity without starting the node, which would create one.
-	if *relayIDOf != "" {
+	if flagSet("relay-id") {
 		id, err := spore.RelayID(*relayIDOf)
 		if err != nil {
 			log.Fatalf("relay id: %v", err)
@@ -105,4 +105,11 @@ func validateConfig(cfg spore.Config) error {
 		}
 	}
 	return nil
+}
+
+// flagSet reports whether name was given on the command line, even as empty.
+func flagSet(name string) bool {
+	set := false
+	flag.Visit(func(f *flag.Flag) { set = set || f.Name == name })
+	return set
 }
