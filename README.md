@@ -266,6 +266,10 @@ prints the certificate:
 }
 ```
 
+A relay Mosh runs pins `"issuer_name": "mosh-fast-relays"` and the RFC 9578
+encoding of mosh-wake's token key as `issuer_key`, the same key Mosh builds
+pin.
+
 A call holds two passes at each relay, one per direction, at `pass_kbps`
 each (1024 by default), and the owner limit caps fast passes too. So a fast
 relay needs `max_bandwidth_kbps` of at least 2048 for every call it should

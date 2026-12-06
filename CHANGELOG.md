@@ -32,9 +32,9 @@ has the transport/protocol detail.
   pick up the runtime, a restart alone keeps the old one. What a relay gains:
   - **Onion relaying (moss #39-#43).** Moss can now carry other people's
     onion routes, rendezvous mailboxes and Privacy Pass fast routes. A node
-    relays none of it unless its owner opts in, so a spore that does not set
-    `onion_relay` floods an advert saying it does not relay and forwards no
-    onion traffic. The advert envelope changed twice in the range (labels v4
+    relays none of it unless its owner opts in (`onion_relay`, under
+    Added), so a spore without the block floods an advert saying it does
+    not relay and forwards no onion traffic. The advert envelope changed twice in the range (labels v4
     and v5), so relays and clients that use onion routes move together.
   - **Reachability.** A port-mapping probe left over from before a restart
     no longer overwrites the new listener's address, and a drifting
@@ -43,8 +43,8 @@ has the transport/protocol detail.
   - **Anonymous rooms (moss #37, #38).** Guests look again as soon as they
     lose their host and skip a stopped host's record quickly, which shortens
     the gap a pinned core sees when a host restarts. The new
-    `nat.assume_public_reachable` Moss option is for loopback tests and is
-    not exposed in the spore config.
+    `nat.assume_public_reachable` Moss option, for known-public operators
+    and loopback tests, is not exposed in the spore config.
   - **Shared-IP relay introductions (moss #35).** A relay now introduces
     endpoints however many sessions share one public IP, refusing only
     graylisted peers. Before, a relay refused the fourth session from one
@@ -61,11 +61,13 @@ has the transport/protocol detail.
   - **DHT.** A DHT socket that dies no longer panics the process; the
     source is replaced with a doubling back-off.
   - **Dependencies.** `anacrolix/multiless` v0.4.0 and `anacrolix/sync`
-    v0.5.0, the same code released under its MPL-2.0 licence file.
+    v0.5.0, the same code released under its MPL-2.0 licence file. The
+    onion stack adds `lightningnetwork/lightning-onion` v1.4.0 with its
+    `btcd` and `decred/secp256k1` modules, and `aead/chacha20`.
 
-  Most of the range is endpoint work (waiting mode, relay recovery at the
-  endpoints of a relayed session) that a spore, which forwards relayed
-  traffic and subscribes to nothing, does not run.
+  The rest of the range is endpoint work (waiting mode, relay recovery at
+  the endpoints of a relayed session, opening onion routes) that a spore,
+  which forwards traffic and subscribes to nothing, does not run.
 
 ## [0.8.4] - 2026-09-20
 
