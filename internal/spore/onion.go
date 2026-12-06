@@ -40,9 +40,10 @@ func validateOnionRelay(relay moss.OnionRelayConfig) error {
 	if pass == 0 {
 		pass = defaultFastPassKBPS
 	}
-	if need := passesPerCall * pass; relay.MaxBandwidthKBPS < need {
-		return fmt.Errorf("max_bandwidth_kbps %d cannot carry one call on a fast relay: it needs at least %d (two passes of %d) per call",
-			relay.MaxBandwidthKBPS, need, pass)
+	// Divided rather than multiplied, so a huge pass cannot overflow into a fit.
+	if relay.MaxBandwidthKBPS/passesPerCall < pass {
+		return fmt.Errorf("max_bandwidth_kbps %d cannot carry one call on a fast relay: it needs two passes of %d per call",
+			relay.MaxBandwidthKBPS, pass)
 	}
 	return nil
 }

@@ -3,6 +3,7 @@ package spore
 import (
 	"encoding/base64"
 	"encoding/json"
+	"math"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -119,6 +120,7 @@ func TestValidateOnionRelay(t *testing.T) {
 		{"fast relay on the default budget", fastRelay(0, validFast()), "max_bandwidth_kbps"},
 		{"fast relay below one call", fastRelay(2047, validFast()), "max_bandwidth_kbps"},
 		{"smaller passes fit a smaller budget", fastRelay(1024, with(func(f *moss.FastRelayConfig) { f.PassKBPS = 512 })), ""},
+		{"a pass too large to double", fastRelay(4096, with(func(f *moss.FastRelayConfig) { f.PassKBPS = math.MaxInt/2 + 1 })), "max_bandwidth_kbps"},
 		{"negative pass", fastRelay(2048, with(func(f *moss.FastRelayConfig) { f.PassKBPS = -1 })), "pass_kbps"},
 		{"no issuer key", fastRelay(2048, with(func(f *moss.FastRelayConfig) { f.IssuerKey = "" })), "issuer_key"},
 		{"issuer key not base64", fastRelay(2048, with(func(f *moss.FastRelayConfig) { f.IssuerKey = "not base64!" })), "issuer_key"},
