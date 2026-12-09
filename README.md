@@ -337,9 +337,10 @@ public key — for a loopback caller, such as `curl 127.0.0.1:9800/info` on a
 systemd host. Anyone else, and behind Docker's port mapping everyone, gets the
 `/api/summary` view instead: the counts and health below plus `node_id`, a
 16-hex key prefix, with no peer addresses and no full key, because the full
-state lists everyone connected to the spore. A reverse proxy on the same host
-makes every caller look local: publish the monitor port directly, as Flux
-does, or keep it on `127.0.0.1`. The full view:
+state lists everyone connected to the spore. A request carrying `Forwarded`,
+`X-Forwarded-For` or `X-Real-IP` counts as remote, so a reverse proxy on the
+same host that sets one of them keeps the full view local; one that sets none
+makes every caller look local. The full view:
 
 ```json
 {
