@@ -199,7 +199,7 @@ func (m *Monitor) handleInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = r.Body.Close()
-	if !fromLoopback(r) {
+	if !fromHost(r) {
 		writeJSON(w, http.StatusOK, m.summary(node))
 		return
 	}
@@ -208,9 +208,16 @@ func (m *Monitor) handleInfo(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write([]byte(node.MeshInfoJSON()))
 }
 
-// fromLoopback reports whether r's TCP peer is this host. Forwarding headers
-// are ignored, since any caller can set them.
-func fromLoopback(r *http.Request) bool {
+// fromHost reports whether r comes from a caller on this host: its TCP peer
+// is loopback and it carries no forwarding header. A reverse proxy on the
+// host connects over loopback for callers anywhere and adds such a header;
+// a header can only turn the answer into the summary, never unlock more.
+func fromHost(r *http.Request) bool {
+	for _, name := range []string{"Forwarded", "X-Forwarded-For", "X-Real-Ip"} {
+		if r.Header.Get(name) != "" {
+			return false
+		}
+	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		return false
