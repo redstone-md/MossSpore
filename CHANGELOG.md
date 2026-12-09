@@ -69,6 +69,14 @@ has the transport/protocol detail.
   the endpoints of a relayed session, opening onion routes) that a spore,
   which forwards traffic and subscribes to nothing, does not run.
 
+### Security
+- **`/info` no longer lists the spore's peers to the world.** It returned
+  Moss's full mesh state to any caller, so a spore whose monitor port is
+  public, as on Flux, told anyone the address and key of every node it was
+  connected to. Now only a loopback caller reads it all, which behind
+  Docker's port mapping (Flux, Fly, the image) is nobody; everyone else gets
+  the `/api/summary` view, with counts and health but no addresses.
+
 ## [0.8.4] - 2026-09-20
 
 ### Changed
