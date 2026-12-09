@@ -22,8 +22,8 @@ COPY docker/config.json /etc/mossspore/config.json
 
 # Peer port: moss binds ONE port number for both the TCP transport and the
 # UDP transport (hole-punch / uTP). 4001 is this image's default, baked into
-# docker/config.json; override listen_port by mounting a different config over
-# /etc/mossspore/config.json if you need another port.
+# docker/config.json; set MOSSSPORE_LISTEN_PORT (README, Environment variables)
+# or mount a different config over /etc/mossspore/config.json for another port.
 EXPOSE 4001/tcp
 EXPOSE 4001/udp
 # Monitor HTTP endpoint: /health, /info, /version.

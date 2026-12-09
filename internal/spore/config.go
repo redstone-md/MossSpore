@@ -3,7 +3,10 @@ package spore
 import (
 	"errors"
 	"fmt"
+	"math"
+	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/redstone-md/moss"
@@ -311,4 +314,58 @@ func (c Config) Validate() error {
 		return fmt.Errorf("onion_relay: %w", err)
 	}
 	return nil
+}
+
+// ApplyEnv overrides config fields from MOSSSPORE_* environment variables,
+// for a host such as Flux that sets variables but cannot mount a config
+// file. Call it after loading the file and before CLI flags and Validate,
+// so flags still win and the usual rules check what it set. An unset
+// variable changes nothing; a set one that does not parse, even empty, is
+// an error naming it.
+func (c *Config) ApplyEnv() error {
+	overrides := []struct {
+		name  string
+		apply func(string) error
+	}{
+		{"MOSSSPORE_LISTEN_PORT", intRange(0, math.MaxUint16, &c.ListenPort)},
+		{"MOSSSPORE_ONION_RELAY", onOff(&c.OnionRelay.Enabled)},
+		{"MOSSSPORE_ONION_OPERATOR", func(v string) error { c.OnionRelay.Operator = v; return nil }},
+		{"MOSSSPORE_ONION_MAX_KBPS", intRange(0, math.MaxInt, &c.OnionRelay.MaxBandwidthKBPS)},
+		{"MOSSSPORE_RELAY_MAX_KBPS", intRange(0, math.MaxInt, &c.Relay.MaxBandwidthKBPS)},
+	}
+	for _, o := range overrides {
+		if v, set := os.LookupEnv(o.name); set {
+			if err := o.apply(v); err != nil {
+				return fmt.Errorf("%s=%q: %w", o.name, v, err)
+			}
+		}
+	}
+	return nil
+}
+
+// intRange parses a decimal integer within [lo, hi] into dst.
+func intRange(lo, hi int, dst *int) func(string) error {
+	return func(v string) error {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < lo || n > hi {
+			return fmt.Errorf("want an integer from %d to %d", lo, hi)
+		}
+		*dst = n
+		return nil
+	}
+}
+
+// onOff parses a switch, in any case: on/off, true/false or 1/0.
+func onOff(dst *bool) func(string) error {
+	return func(v string) error {
+		switch strings.ToLower(v) {
+		case "on", "true", "1":
+			*dst = true
+		case "off", "false", "0":
+			*dst = false
+		default:
+			return errors.New("want on/off, true/false or 1/0")
+		}
+		return nil
+	}
 }

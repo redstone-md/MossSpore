@@ -190,6 +190,40 @@ mossspore --config /etc/mossspore/config.json
 | `auto_update.interval` | `string` | `"24h"` | Update check interval |
 | `verbose` | `bool` | `false` | Debug-level logging |
 
+### Environment variables
+
+A host that can set environment variables but cannot mount a config file,
+such as Flux, configures the few fields a call relay needs through these.
+They apply over the config file, or over the defaults when there is none,
+and `--mesh-id`/`--listen-port` still win over them. An unset variable
+changes nothing; a value that does not parse, including an empty one, stops
+the spore at startup with an error naming the variable.
+
+| Variable | Field | Value |
+|---|---|---|
+| `MOSSSPORE_LISTEN_PORT` | `listen_port` | `0` to `65535` |
+| `MOSSSPORE_ONION_RELAY` | `onion_relay.enabled` | `on`/`off`, `true`/`false` or `1`/`0`, any case |
+| `MOSSSPORE_ONION_OPERATOR` | `onion_relay.operator` | up to 64 bytes |
+| `MOSSSPORE_ONION_MAX_KBPS` | `onion_relay.max_bandwidth_kbps` | non-negative integer; `0` leaves Moss's default |
+| `MOSSSPORE_RELAY_MAX_KBPS` | `relay.max_bandwidth_kbps` | non-negative integer; `0` leaves Moss's default |
+
+The operator and onion budget only matter with the onion relay on, and the
+spore checks them by the same rules as the file (see [Onion relay](#onion-relay)).
+Flux maps only the ports an app declares, so a spore there needs a fixed
+Moss port with the same external and internal number, next to the monitor
+on 9800 (Orbit's `APP_PORT`). A Flux component that relays calls for Mosh
+sets:
+
+```json
+"ports": [65478, 51712],
+"containerPorts": [9800, 51712],
+"environmentParameters": [
+  "MOSSSPORE_LISTEN_PORT=51712",
+  "MOSSSPORE_ONION_RELAY=1",
+  "MOSSSPORE_ONION_OPERATOR=mosh/flux"
+]
+```
+
 ---
 
 ## Relay-mesh mode
@@ -198,8 +232,9 @@ By default every spore joins **`moss-relay/1`**, a mesh shared by every
 MossSpore instance and by mosh clients that ship a bundled relay-spore
 bootstrap list — not whatever mesh `mesh_id` names. This is controlled by
 `relay_mesh.enabled` (default `true`) and applied by `Config.Normalize()`,
-which runs *after* the config file loads but *before* `--mesh-id` /
-`--listen-port` flags, so an explicit `--mesh-id` still wins.
+which runs *after* the config file and environment variables load but
+*before* `--mesh-id` / `--listen-port` flags, so an explicit `--mesh-id`
+still wins.
 
 Opt a spore out to run it as a standalone relay on a mesh of your choosing:
 
