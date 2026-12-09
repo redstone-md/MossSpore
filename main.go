@@ -61,8 +61,8 @@ func main() {
 	sp.WaitSignal()
 }
 
-// resolveConfig merges CLI flags with file-based config. CLI flags take
-// precedence over file values.
+// resolveConfig layers the config file, MOSSSPORE_* environment variables
+// and CLI flags, each over the one before.
 func resolveConfig(configPath, meshID string, listenPort int, verbose bool) spore.Config {
 	cfg := spore.DefaultConfig()
 
@@ -77,6 +77,9 @@ func resolveConfig(configPath, meshID string, listenPort int, verbose bool) spor
 		log.Printf("loaded config from %s", configPath)
 	}
 
+	if err := cfg.ApplyEnv(); err != nil {
+		log.Fatalf("invalid environment: %v", err)
+	}
 	cfg.Normalize()
 
 	if meshID != "" {

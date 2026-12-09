@@ -21,6 +21,14 @@ has the transport/protocol detail.
   the owner limit caps fast passes too, so budget 2048 per concurrent
   full-rate call. Spent tokens default to `spent-tokens` beside the
   identity file, so a restart still refuses a replayed token.
+- **Environment variables for hosts without a config file.** Flux can set
+  environment variables but not mount a config file, so a spore there ran
+  on the defaults: a random Moss port Flux does not map, and no onion
+  relaying. `MOSSSPORE_LISTEN_PORT`, `MOSSSPORE_ONION_RELAY`,
+  `MOSSSPORE_ONION_OPERATOR`, `MOSSSPORE_ONION_MAX_KBPS` and
+  `MOSSSPORE_RELAY_MAX_KBPS` now override those fields over the config file
+  or the defaults; CLI flags still win. An unset variable changes nothing,
+  and a value that does not parse stops the spore at startup.
 - **`--relay-id <identity file>`** prints the spore's relay id, the 32-byte
   hex node id a fast relay certificate is issued for, and exits without
   starting the node. It only reads the file: a missing or damaged identity

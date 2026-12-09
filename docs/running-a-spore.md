@@ -82,7 +82,9 @@ docker run -d --name mossspore \
 The image ships with a default `moss-relay/1` config baked in at
 `/etc/mossspore/config.json` (see [`../docker/config.json`](../docker/config.json)).
 To use your own (different mesh, PSK, static peers, etc.), bind-mount over
-that path instead: `-v ./my-config.json:/etc/mossspore/config.json:ro`.
+that path instead: `-v ./my-config.json:/etc/mossspore/config.json:ro`. The
+port and onion relay fields can also come from `MOSSSPORE_*` variables
+(`-e MOSSSPORE_LISTEN_PORT=…`), listed in the main README.
 
 Verify:
 
