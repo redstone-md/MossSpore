@@ -131,11 +131,16 @@ curl https://<your-app-name>.fly.dev/info
 # supernode_ready: true once reachability is confirmed (~60s after start)
 ```
 
+`/info` from outside the host shows no addresses, `advertised_addr`
+included. The spore's peer address is the dedicated IPv4 from
+`fly ips list --app <your-app-name>` and the peer port in `fly.toml`.
+
 ---
 
 ## Collecting the peer address
 
 Once a spore's `/info` shows `supernode_ready: true`, its `host:port` peer
-address (from `/info`'s `advertised_addr`) is what gets added to a mosh
+address (`advertised_addr` in a loopback `/info`, or the address you
+published, as above for Fly) is what gets added to a mosh
 client's bundled relay-spore bootstrap list. See the main
 [README.md](../README.md#relay-mesh-mode) for the relay-mesh overview.

@@ -110,11 +110,7 @@ func (m *Monitor) handleRoot(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write([]byte(dashboardHTML))
 }
 
-// handleSummary returns a sanitized view for the public dashboard: aggregate
-// counts and health only. It deliberately DROPS peer/known-peer addresses,
-// peer_details, advertised_addr and the full public key — the monitor port is
-// mapped to a public URL on Flux, and a peer IP list would deanonymize the
-// mesh. node_id is a short prefix, enough to identify without exposing the key.
+// handleSummary serves the public dashboard the view built by summary.
 func (m *Monitor) handleSummary(w http.ResponseWriter, r *http.Request) {
 	node := m.node
 	if node == nil {
@@ -122,12 +118,21 @@ func (m *Monitor) handleSummary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = r.Body.Close()
+	writeJSON(w, http.StatusOK, m.summary(node))
+}
+
+// summary is what anyone may read about the spore: aggregate counts and
+// health only. It deliberately DROPS peer/known-peer addresses,
+// peer_details, advertised_addr and the full public key — the monitor port is
+// mapped to a public URL on Flux, and a peer IP list would deanonymize the
+// mesh. node_id is a short prefix, enough to identify without exposing the key.
+func (m *Monitor) summary(node *moss.Node) map[string]any {
 	var info map[string]any
 	_ = json.Unmarshal([]byte(node.MeshInfoJSON()), &info)
-	out := map[string]any{
-		"node_id":       shortID(info["public_key"]),
-		"mesh_id":       info["mesh_id"],
-		"nat_type":      info["nat_type"],
+	return map[string]any{
+		"node_id":                  shortID(info["public_key"]),
+		"mesh_id":                  info["mesh_id"],
+		"nat_type":                 info["nat_type"],
 		"supernode_ready":          info["supernode_ready"],
 		"peer_count":               info["peer_count"],
 		"direct_peer_count":        info["direct_peer_count"],
@@ -143,7 +148,6 @@ func (m *Monitor) handleSummary(w http.ResponseWriter, r *http.Request) {
 		"moss_version":             mossModuleVersion,
 		"build_rev":                buildRevision,
 	}
-	writeJSON(w, http.StatusOK, out)
 }
 
 // shortID returns the first 16 hex chars of a public key for display.
@@ -179,10 +183,13 @@ func (m *Monitor) handleHealth(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// handleInfo returns node.MeshInfoJSON() verbatim — it already carries
-// relay_session_count, relay_route_count and supernode_ready for pool
-// dashboards. relay_bytes_total is deferred: moss exposes no relay byte
-// counter yet; add it here once moss's MeshInfo does.
+// handleInfo returns node.MeshInfoJSON() verbatim to a caller on the spore's
+// own host, and the sanitized summary to anyone else: the full view lists
+// every peer's address and key. Behind Docker's port mapping no caller is
+// loopback, so there everyone gets the summary. Both carry relay_session_count,
+// relay_route_count and supernode_ready for pool dashboards.
+// relay_bytes_total is deferred: moss exposes no relay byte counter yet; add
+// it here once moss's MeshInfo does.
 func (m *Monitor) handleInfo(w http.ResponseWriter, r *http.Request) {
 	node := m.node
 	if node == nil {
@@ -192,9 +199,31 @@ func (m *Monitor) handleInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = r.Body.Close()
+	if !fromHost(r) {
+		writeJSON(w, http.StatusOK, m.summary(node))
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte(node.MeshInfoJSON()))
+}
+
+// fromHost reports whether r comes from a caller on this host: its TCP peer
+// is loopback and it carries no forwarding header. A reverse proxy on the
+// host connects over loopback for callers anywhere and adds such a header;
+// a header can only turn the answer into the summary, never unlock more.
+func fromHost(r *http.Request) bool {
+	for _, name := range []string{"Forwarded", "X-Forwarded-For", "X-Real-Ip"} {
+		if r.Header.Get(name) != "" {
+			return false
+		}
+	}
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return false
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }
 
 func (m *Monitor) handleVersion(w http.ResponseWriter, r *http.Request) {
