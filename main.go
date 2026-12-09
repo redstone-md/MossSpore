@@ -85,7 +85,7 @@ func resolveConfig(configPath, meshID string, listenPort int, verbose bool) spor
 	if meshID != "" {
 		cfg.MeshID = meshID
 	}
-	if listenPort > 0 {
+	if flagSet("listen-port") {
 		cfg.ListenPort = listenPort
 	}
 	cfg.Verbose = cfg.Verbose || verbose

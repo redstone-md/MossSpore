@@ -203,9 +203,9 @@ the spore at startup with an error naming the variable.
 |---|---|---|
 | `MOSSSPORE_LISTEN_PORT` | `listen_port` | `0` to `65535` |
 | `MOSSSPORE_ONION_RELAY` | `onion_relay.enabled` | `on`/`off`, `true`/`false` or `1`/`0`, any case |
-| `MOSSSPORE_ONION_OPERATOR` | `onion_relay.operator` | any string |
-| `MOSSSPORE_ONION_MAX_KBPS` | `onion_relay.max_bandwidth_kbps` | non-negative integer |
-| `MOSSSPORE_RELAY_MAX_KBPS` | `relay.max_bandwidth_kbps` | non-negative integer |
+| `MOSSSPORE_ONION_OPERATOR` | `onion_relay.operator` | up to 64 bytes |
+| `MOSSSPORE_ONION_MAX_KBPS` | `onion_relay.max_bandwidth_kbps` | non-negative integer; `0` leaves Moss's default |
+| `MOSSSPORE_RELAY_MAX_KBPS` | `relay.max_bandwidth_kbps` | non-negative integer; `0` leaves Moss's default |
 
 The operator and onion budget only matter with the onion relay on, and the
 spore checks them by the same rules as the file (see [Onion relay](#onion-relay)).
