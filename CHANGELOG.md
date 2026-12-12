@@ -86,6 +86,14 @@ has the transport/protocol detail.
   nobody; everyone else gets the `/api/summary` view, with counts and health
   but no addresses.
 
+### Fixed
+- **A relay spore tells every session where to relay.** Moss withheld the
+  spore's onion advert from a device scored below the peer-exchange floor,
+  as every device but the first behind one household IP is, so that
+  device's anonymous calls never connected. Built on Moss b740d62, the spore
+  now hands its own advert and the relay adverts it knows to every session
+  but a graylisted one.
+
 ## [0.8.4] - 2026-09-20
 
 ### Changed

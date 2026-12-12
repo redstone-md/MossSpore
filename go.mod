@@ -4,7 +4,7 @@ go 1.25.0
 
 toolchain go1.25.9
 
-require github.com/redstone-md/moss v0.9.1-0.20261206020828-70c8b65243f9
+require github.com/redstone-md/moss v0.9.1-0.20261212180920-b740d62f4074
 
 require (
 	github.com/aead/chacha20 v0.0.0-20180709150244-8b13a72661da // indirect
