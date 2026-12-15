@@ -106,7 +106,7 @@ and interactively asks whether you want a systemd service.
 ### From source
 
 ```bash
-go build -o /usr/local/bin/mossspore ./cmd/mossspore
+go build -o /usr/local/bin/mossspore .
 ```
 
 ### Cross-compile
@@ -525,7 +525,7 @@ docker run -d --restart=always \
 ## Project Map
 
 ```
-cmd/mossspore/            CLI entry point — flags, config loading, lifecycle
+main.go                   CLI entry point — flags, config loading, lifecycle
 internal/spore/           Core daemon — node management, event handling, monitor
 internal/version/         Build version injection
 .github/workflows/        CI + Release GitHub Actions workflows

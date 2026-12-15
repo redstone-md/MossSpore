@@ -12,22 +12,22 @@ BINDIR := build
 all: build
 
 build:
-	$(GO) build $(LDFLAGS) -o $(BINDIR)/$(NAME)$(shell go env GOEXE) ./cmd/$(NAME)
+	$(GO) build $(LDFLAGS) -o $(BINDIR)/$(NAME)$(shell go env GOEXE) .
 
 build-linux-amd64:
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 $(GO) build $(LDFLAGS) -o $(BINDIR)/$(NAME)-linux-amd64 ./cmd/$(NAME)
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 $(GO) build $(LDFLAGS) -o $(BINDIR)/$(NAME)-linux-amd64 .
 
 build-linux-arm64:
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 $(GO) build $(LDFLAGS) -o $(BINDIR)/$(NAME)-linux-arm64 ./cmd/$(NAME)
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 $(GO) build $(LDFLAGS) -o $(BINDIR)/$(NAME)-linux-arm64 .
 
 build-darwin-amd64:
-	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 $(GO) build $(LDFLAGS) -o $(BINDIR)/$(NAME)-darwin-amd64 ./cmd/$(NAME)
+	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 $(GO) build $(LDFLAGS) -o $(BINDIR)/$(NAME)-darwin-amd64 .
 
 build-darwin-arm64:
-	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 $(GO) build $(LDFLAGS) -o $(BINDIR)/$(NAME)-darwin-arm64 ./cmd/$(NAME)
+	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 $(GO) build $(LDFLAGS) -o $(BINDIR)/$(NAME)-darwin-arm64 .
 
 build-windows-amd64:
-	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 $(GO) build $(LDFLAGS) -o $(BINDIR)/$(NAME)-windows-amd64.exe ./cmd/$(NAME)
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 $(GO) build $(LDFLAGS) -o $(BINDIR)/$(NAME)-windows-amd64.exe .
 
 build-all: build-linux-amd64 build-linux-arm64 build-darwin-amd64 build-darwin-arm64 build-windows-amd64
 
